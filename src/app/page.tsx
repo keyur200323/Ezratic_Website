@@ -7,6 +7,7 @@ import Marquee from '@/components/sections/Marquee';
 import Stats from '@/components/sections/Stats';
 import Services from '@/components/sections/Services';
 import Process from '@/components/sections/Process';
+import Projects from '@/components/sections/Projects';
 import CTA from '@/components/sections/CTA';
 import Footer from '@/components/layout/Footer';
 
@@ -26,6 +27,7 @@ export default function Home() {
         <Stats />
         <Services />
         <Process />
+        <Projects />
         <CTA />
       </main>
       <Footer />
