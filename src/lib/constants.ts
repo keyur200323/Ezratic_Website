@@ -7,9 +7,10 @@ export const CONTACT_EMAIL = 'info@ezratic.in';
 export const CONTACT_PHONE = '+918928174357';
 
 export const NAV_LINKS = [
-  { label: 'Services', href: '#services' },
-  { label: 'Process', href: '#process' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Services', href: '/#services' },
+  { label: 'Process', href: '/#process' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'Contact', href: '/#contact' },
 ] as const;
 
 export const MARQUEE_ITEMS = [

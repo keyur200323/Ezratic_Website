@@ -188,6 +188,26 @@ export function createScene({ canvas }: SceneConfig) {
   const startTime = performance.now();
   let animationId: number;
 
+  // Closest [data-scene-anchor] element to the middle of the viewport,
+  // or null when the page has none or none is near the screen.
+  function findAnchor(): DOMRect | null {
+    const nodes = document.querySelectorAll<HTMLElement>('[data-scene-anchor]');
+    if (!nodes.length) return null;
+    const mid = window.innerHeight / 2;
+    let best: DOMRect | null = null;
+    let bestDist = Infinity;
+    nodes.forEach((node) => {
+      const r = node.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > window.innerHeight + 100) return;
+      const d = Math.abs((r.top + r.bottom) / 2 - mid);
+      if (d < bestDist) {
+        bestDist = d;
+        best = r;
+      }
+    });
+    return best;
+  }
+
   function tick() {
     const t = (performance.now() - startTime) / 1000;
     const maxScroll = Math.max(
@@ -201,26 +221,49 @@ export function createScene({ canvas }: SceneConfig) {
     mouse.sy += (mouse.y - mouse.sy) * 0.05;
 
     const wide = window.innerWidth > 900;
-    const tx = wide
+
+    // Default path: drift left/right with scroll (home page behaviour)
+    let tx = wide
       ? Math.sin(p * Math.PI * 3) * 2.6 +
         (p < 0.15 ? 2.4 * (1 - p / 0.15) : 0)
       : 0;
-
-    group.position.x += (tx - group.position.x) * 0.05;
-    group.position.y =
-      Math.sin(p * Math.PI * 2) * 0.8 + (wide ? 0 : 1.2);
-    group.rotation.y = t * 0.15 + p * 6 + mouse.sx * 0.5;
-    group.rotation.x = mouse.sy * 0.3 + p * 2;
+    let ty = Math.sin(p * Math.PI * 2) * 0.8 + (wide ? 0 : 1.2);
 
     // Shrink slightly near the bottom so CTA text stays clear
     const endFade = p > 0.75 ? 1 - (p - 0.75) * 1.2 : 1;
-    const s = (1 + Math.sin(p * Math.PI) * 0.35) * Math.max(0.55, endFade);
-    group.scale.setScalar(s * (wide ? 1 : 0.7));
+    let ts = (1 + Math.sin(p * Math.PI) * 0.35) * Math.max(0.55, endFade);
+    ts *= wide ? 1 : 0.7;
 
     // Nudge the group down a bit on the final section
     if (p > 0.8) {
-      group.position.y -= (p - 0.8) * 2.5;
+      ty -= (p - 0.8) * 2.5;
     }
+
+    // Anchor mode: if the page marks elements with data-scene-anchor
+    // (the blurred flow panels on /projects), park the object behind
+    // whichever one is closest to the middle of the screen.
+    const anchor = findAnchor();
+    let follow = 0.05;
+    if (anchor) {
+      const halfH =
+        Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+      const halfW = halfH * camera.aspect;
+      const cx = (anchor.left + anchor.right) / 2;
+      const cy = (anchor.top + anchor.bottom) / 2;
+      tx = (cx / window.innerWidth) * 2 * halfW - halfW;
+      ty = halfH - (cy / window.innerHeight) * 2 * halfH;
+      // Fit the object (rings included) inside the panel
+      const panelWorld = ((anchor.right - anchor.left) / window.innerWidth) * 2 * halfW;
+      ts = Math.min(0.6, panelWorld / 8.4);
+      follow = 0.09;
+    }
+
+    group.position.x += (tx - group.position.x) * follow;
+    group.position.y += (ty - group.position.y) * follow;
+    const sNow = group.scale.x;
+    group.scale.setScalar(sNow + (ts - sNow) * follow);
+    group.rotation.y = t * 0.15 + p * 6 + mouse.sx * 0.5;
+    group.rotation.x = mouse.sy * 0.3 + p * 2;
 
     core.rotation.y = -t * 0.3;
     edges.rotation.set(t * 0.4, t * 0.5, 0);
