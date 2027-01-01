@@ -47,6 +47,14 @@ function whatsappLink(phone: string): string {
   return `https://wa.me/${digits}`;
 }
 
+function pageLabel(path: string | null): string {
+  if (!path) return '—';
+  const clean = path.split('#')[0].split('?')[0];
+  if (clean === '/' || clean === '') return 'Home page';
+  if (clean === '/projects') return 'Projects page';
+  return clean;
+}
+
 /* ---------------- Login ---------------- */
 
 function LoginForm({ onSignedIn }: { onSignedIn: () => void }) {
@@ -164,7 +172,7 @@ function MessageDetail({
         </div>
         <div>
           <dt className="mono">Sent from</dt>
-          <dd>{message.source_page ?? '—'}</dd>
+          <dd>{pageLabel(message.source_page)}</dd>
         </div>
       </dl>
 
