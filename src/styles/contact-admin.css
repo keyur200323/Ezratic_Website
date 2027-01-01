@@ -260,34 +260,6 @@ html[data-theme="light"] .cf-field [aria-invalid="true"] {
   animation: pulse 1.6s infinite;
 }
 
-/* Footer socials */
-.footer-end {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.footer-socials {
-  display: flex;
-  gap: 6px;
-}
-
-.footer-socials a {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  color: var(--dim);
-  transition: color 0.3s, border-color 0.3s;
-}
-
-.footer-socials a:hover {
-  color: var(--acc);
-  border-color: var(--acc);
-}
-
 /* Floating WhatsApp button */
 .wa-float {
   position: fixed;
@@ -355,12 +327,6 @@ html[data-theme="light"] .cf-field [aria-invalid="true"] {
 @media (max-width: 560px) {
   .cf-row {
     grid-template-columns: 1fr;
-  }
-
-  .footer-end {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
   }
 }
 
@@ -819,5 +785,189 @@ html[data-theme="light"] .adm-error {
   .adm-top-actions .btn {
     flex: 1;
     justify-content: center;
+  }
+}
+
+/* ========== Footer ========== */
+footer.site-footer {
+  display: block;
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  padding: clamp(56px, 8vw, 96px) clamp(20px, 5vw, 64px) 28px;
+  overflow: hidden;
+}
+
+.ft-main {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1.2fr 1.4fr;
+  gap: clamp(32px, 4vw, 64px);
+}
+
+footer.site-footer .ft-logo {
+  display: block;
+  height: 28px !important;
+  width: auto !important;
+}
+
+.ft-tagline {
+  margin: 20px 0 24px;
+  max-width: 340px;
+  color: var(--dim);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.ft-socials {
+  display: flex;
+  gap: 10px;
+}
+
+.ft-socials a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  transition:
+    color 0.3s,
+    border-color 0.3s,
+    background 0.3s,
+    transform 0.3s;
+}
+
+.ft-socials a:hover {
+  color: var(--bg);
+  background: var(--acc);
+  border-color: var(--acc);
+  transform: translateY(-3px);
+}
+
+.ft-heading {
+  display: block;
+  margin-bottom: 18px;
+}
+
+.ft-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.ft-col a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+  line-height: 1.4;
+  transition: color 0.25s, transform 0.25s;
+  overflow-wrap: anywhere;
+}
+
+.ft-col a:hover {
+  color: var(--acc);
+  transform: translateX(3px);
+}
+
+.ft-contact a svg {
+  flex-shrink: 0;
+  color: var(--acc);
+}
+
+.ft-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.ft-location i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 10px var(--acc);
+  animation: pulse 1.6s infinite;
+}
+
+.ft-wordmark {
+  margin: clamp(40px, 6vw, 72px) 0 8px;
+  font-size: clamp(72px, 19vw, 300px);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  text-align: center;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--line);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.ft-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.ft-top {
+  color: var(--dim);
+  text-decoration: none;
+  transition: color 0.25s;
+}
+
+.ft-top:hover {
+  color: var(--acc);
+}
+
+@media (max-width: 980px) {
+  .ft-main {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ft-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  footer.site-footer {
+    padding-top: 56px;
+  }
+
+  .ft-main {
+    gap: 36px 20px;
+  }
+
+  .ft-contact {
+    grid-column: 1 / -1;
+  }
+
+  .ft-contact ul {
+    gap: 10px;
+  }
+
+  .ft-contact a {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--ink) 3%, transparent);
+  }
+
+  .ft-col a:hover {
+    transform: none;
+  }
+
+  .ft-bottom {
+    flex-direction: column;
+    text-align: center;
   }
 }
