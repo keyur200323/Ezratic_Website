@@ -131,6 +131,22 @@ export function createScene({ canvas }: SceneConfig) {
   const particles = new THREE.Points(particleGeometry, particleMaterial);
   scene.add(particles);
 
+  // Fading: every material remembers its full opacity, then gets scaled
+  const fadeable: { m: THREE.Material & { opacity: number }; base: number }[] = [];
+  group.traverse((obj) => {
+    const mat = (obj as THREE.Mesh).material as (THREE.Material & { opacity: number }) | undefined;
+    if (mat && !fadeable.some((f) => f.m === mat)) {
+      mat.transparent = true;
+      fadeable.push({ m: mat, base: mat.opacity });
+    }
+  });
+  let dim = 1;
+  function applyDim(value: number) {
+    fadeable.forEach((f) => {
+      f.m.opacity = f.base * value;
+    });
+  }
+
   // Mouse tracking
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
 
@@ -222,22 +238,15 @@ export function createScene({ canvas }: SceneConfig) {
 
     const wide = window.innerWidth > 900;
 
-    // Default path: drift left/right with scroll (home page behaviour)
-    let tx = wide
-      ? Math.sin(p * Math.PI * 3) * 2.6 +
-        (p < 0.15 ? 2.4 * (1 - p / 0.15) : 0)
-      : 0;
-    let ty = Math.sin(p * Math.PI * 2) * 0.8 + (wide ? 0 : 1.2);
+    // After the hero, the object steps back: it moves to the right edge,
+    // shrinks a little and fades, so it stays a quiet backdrop to the text.
+    const vh = window.innerHeight;
+    const away = Math.min(1, Math.max(0, (window.scrollY - vh * 0.35) / (vh * 0.6)));
 
-    // Shrink slightly near the bottom so CTA text stays clear
-    const endFade = p > 0.75 ? 1 - (p - 0.75) * 1.2 : 1;
-    let ts = (1 + Math.sin(p * Math.PI) * 0.35) * Math.max(0.55, endFade);
-    ts *= wide ? 1 : 0.7;
-
-    // Nudge the group down a bit on the final section
-    if (p > 0.8) {
-      ty -= (p - 0.8) * 2.5;
-    }
+    let tx = wide ? 2.4 + away * 1.6 : 0;
+    let ty = (wide ? 0 : 1.2) + Math.sin(t * 0.35) * 0.12;
+    let ts = (1 - away * 0.25) * (wide ? 1 : 0.7);
+    let targetDim = 1 - away * (wide ? 0.6 : 0.7);
 
     // Anchor mode: if the page marks elements with data-scene-anchor
     // (the blurred flow panels on /projects), park the object behind
@@ -256,28 +265,32 @@ export function createScene({ canvas }: SceneConfig) {
       const panelWorld = ((anchor.right - anchor.left) / window.innerWidth) * 2 * halfW;
       ts = Math.min(0.6, panelWorld / 8.4);
       follow = 0.09;
+      targetDim = 0.85; // behind a blurred panel it can stay fairly visible
     }
+
+    dim += (targetDim - dim) * 0.06;
+    applyDim(dim);
 
     group.position.x += (tx - group.position.x) * follow;
     group.position.y += (ty - group.position.y) * follow;
     const sNow = group.scale.x;
     group.scale.setScalar(sNow + (ts - sNow) * follow);
-    group.rotation.y = t * 0.15 + p * 6 + mouse.sx * 0.5;
-    group.rotation.x = mouse.sy * 0.3 + p * 2;
+    group.rotation.y = t * 0.06 + p * 1.2 + mouse.sx * 0.25;
+    group.rotation.x = mouse.sy * 0.15 + p * 0.4;
 
-    core.rotation.y = -t * 0.3;
-    edges.rotation.set(t * 0.4, t * 0.5, 0);
+    core.rotation.y = -t * 0.12;
+    edges.rotation.set(t * 0.15, t * 0.2, 0);
     inner.rotation.copy(edges.rotation);
 
     rings.forEach((r, i) => {
       r.rotation.x +=
-        r.userData.s[0] * 0.01 + Math.sin(t * 0.5 + i) * 0.002;
-      r.rotation.y += r.userData.s[1] * 0.01;
+        r.userData.s[0] * 0.004 + Math.sin(t * 0.3 + i) * 0.0008;
+      r.rotation.y += r.userData.s[1] * 0.004;
     });
 
     satellites.forEach((m) => {
       const d = m.userData;
-      const a = t * d.sp + d.ph;
+      const a = t * d.sp * 0.45 + d.ph;
       const w = Math.sin(t * d.w + d.ph) * 0.6;
 
       m.position.set(
@@ -286,12 +299,12 @@ export function createScene({ canvas }: SceneConfig) {
           Math.sin(t * 2 + d.ph) * 0.15,
         Math.sin(a) * (d.r + w)
       );
-      m.rotation.x = t * 2;
-      m.rotation.y = t * 1.5;
+      m.rotation.x = t * 0.8;
+      m.rotation.y = t * 0.6;
     });
 
-    particles.rotation.y = t * 0.01 + p * 1.2;
-    particles.position.y = p * 3;
+    particles.rotation.y = t * 0.006 + p * 0.3;
+    particles.position.y = p * 1.2;
 
     camera.position.x = mouse.sx * 0.4;
     camera.position.y = -mouse.sy * 0.3;

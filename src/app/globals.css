@@ -143,7 +143,7 @@ nav ul a:hover {
 }
 
 .logo {
-  height: 26px;
+  height: 34px;
   width: auto;
 }
 
@@ -572,9 +572,16 @@ footer {
 
 nav img,
 .logo {
-  height: 26px !important;
+  height: 34px !important;
   width: auto !important;
   display: block;
+}
+
+@media (max-width: 760px) {
+  nav img,
+  .logo {
+    height: 28px !important;
+  }
 }
 
 footer img {

@@ -17,7 +17,7 @@ export default function Navbar() {
           src={mounted && theme === 'light' ? LOGO_LIGHT : LOGO_DARK}
           alt="ezratic"
           className="logo"
-          style={{ height: '26px', width: 'auto', display: 'block' }}
+          style={{ height: '34px', width: 'auto', display: 'block' }}
         />
       </a>
 
