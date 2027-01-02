@@ -1,6 +1,6 @@
 // src/components/sections/Services.tsx
-// "What we do": four equal cards. Each one is revealed by an accent box
-// that slides across from left to right, then the card's content fades in.
+// "What we do": four equal cards that rise into place one after another.
+// On hover, a soft glow follows the mouse across the card.
 
 'use client';
 
@@ -9,6 +9,13 @@ import RevealWrapper from '@/components/ui/RevealWrapper';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import { SERVICES_SECTION, SERVICE_CARDS } from '@/lib/home-content';
 import '@/styles/home-sections.css';
+
+function followMouse(event: React.MouseEvent<HTMLElement>) {
+  const card = event.currentTarget;
+  const rect = card.getBoundingClientRect();
+  card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+  card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+}
 
 export default function Services() {
   const { ref, isVisible } = useIntersectionObserver({ threshold: 0.15 });
@@ -36,9 +43,8 @@ export default function Services() {
             key={card.number}
             className="svc-card"
             style={{ '--i': i } as React.CSSProperties}
+            onMouseMove={followMouse}
           >
-            <span className="svc-wipe" aria-hidden="true" />
-
             <div className="svc-body">
               <div className="svc-head">
                 <span className="svc-number">{card.number}</span>
@@ -49,8 +55,10 @@ export default function Services() {
               <p>{card.description}</p>
 
               <ul className="svc-points">
-                {card.points.map((point) => (
-                  <li key={point}>{point}</li>
+                {card.points.map((point, j) => (
+                  <li key={point} style={{ '--j': j } as React.CSSProperties}>
+                    {point}
+                  </li>
                 ))}
               </ul>
 
